@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Бронирование номера {{ room.number }}{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <div class="split">
+            <div>
+              <h1 class="card__title" style="margin-bottom:6px;">Бронирование</h1>
+              <div class="muted">
+                Номер {{ room.number }} · {{ room.room_type }} · {{ room.capacity }} мест(а)
+              </div>
+            </div>
+            <div class="kpi">
+              <span class="pill pill--ok">{{ room.price_per_night }} ₽/ночь</span>
+              <span class="pill">Заезд: {{ check_in.strftime("%d.%m.%Y") }}</span>
+              <span class="pill">Выезд: {{ check_out.strftime("%d.%m.%Y") }}</span>
+            </div>
+          </div>
+
+          <form class="form" method="post" style="margin-top:16px;">
+            <input type="hidden" name="check_in" value="{{ check_in.isoformat() }}" />
+            <input type="hidden" name="check_out" value="{{ check_out.isoformat() }}" />
+
+            <div class="row">
+              <div class="field">
+                <label for="full_name">ФИО</label>
+                <input id="full_name" name="full_name" placeholder="Иванов Иван Иванович" required />
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="name@example.com" required />
+              </div>
+              <div class="field">
+                <label for="phone">Телефон</label>
+                <input id="phone" name="phone" placeholder="+7..." />
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn btn--primary" type="submit">Отправить заявку</button>
+              <a class="btn" href="{{ url_for('rooms', check_in=check_in.isoformat(), check_out=check_out.isoformat()) }}">Назад</a>
+            </div>
+            <div class="muted" style="font-size:13px;">
+              После отправки заявка будет в статусе “Ожидает подтверждения”. Администратор подтвердит или отклонит её.
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

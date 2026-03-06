@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+
+{% macro status_pill(s) -%}
+  {% if s == "approved" %}
+    <span class="pill pill--ok">Подтверждена</span>
+  {% elif s == "denied" %}
+    <span class="pill pill--bad">Отклонена</span>
+  {% else %}
+    <span class="pill pill--warn">Ожидает</span>
+  {% endif %}
+{%- endmacro %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <div class="split">
+            <div>
+              <h1 class="card__title" style="margin-bottom:6px;">Админ‑панель</h1>
+              <div class="muted">Управление заявками и номерами.</div>
+            </div>
+            <div class="row" style="flex:0 0 auto; gap:10px;">
+              <form method="post" action="{{ url_for('admin_logout') }}">
+                <button class="btn" type="submit">Выйти</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <form method="get" action="{{ url_for('admin_dashboard') }}" class="row" style="margin:0; gap:10px;">
+              <div class="field" style="min-width:240px;">
+                <label for="status">Фильтр по статусу</label>
+                <select id="status" name="status">
+                  <option value="" {% if not status %}selected{% endif %}>Все</option>
+                  <option value="pending" {% if status == "pending" %}selected{% endif %}>Ожидает</option>
+                  <option value="approved" {% if status == "approved" %}selected{% endif %}>Подтверждена</option>
+                  <option value="denied" {% if status == "denied" %}selected{% endif %}>Отклонена</option>
+                </select>
+              </div>
+              <div class="field" style="align-self:end;">
+                <button class="btn btn--primary" type="submit">Применить</button>
+              </div>
+            </form>
+          </div>
+
+          <h2 class="card__title" style="margin-top:18px;">Заявки (последние 200)</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Создано</th>
+                <th>Код</th>
+                <th>Номер</th>
+                <th>Даты</th>
+                <th>Клиент</th>
+                <th>Статус</th>
+                <th style="width:240px;">Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+                <tr>
+                  <td style="white-space:nowrap;">{{ b.created_at.strftime("%d.%m %H:%M") }}</td>
+                  <td style="white-space:nowrap;"><strong>{{ b.public_code }}</strong></td>
+                  <td>{{ b.room.number }} ({{ b.room.room_type }})</td>
+                  <td style="white-space:nowrap;">{{ b.check_in.strftime("%d.%m.%Y") }} — {{ b.check_out.strftime("%d.%m.%Y") }}</td>
+                  <td>
+                    <div><strong>{{ b.full_name }}</strong></div>
+                    <div class="muted" style="font-size:13px;">{{ b.email }}{% if b.phone %} · {{ b.phone }}{% endif %}</div>
+                  </td>
+                  <td>{{ status_pill(b.status) }}</td>
+                  <td>
+                    <div class="row" style="gap:8px;">
+                      <a class="btn btn--link" href="{{ url_for('admin_booking_edit_get', booking_id=b.id) }}">Редактировать</a>
+                      {% if b.status != "approved" %}
+                        <form method="post" action="{{ url_for('admin_approve', booking_id=b.id) }}">
+                          <button class="btn btn--ok" type="submit">Подтвердить</button>
+                        </form>
+                      {% endif %}
+                      {% if b.status != "denied" %}
+                        <form method="post" action="{{ url_for('admin_deny', booking_id=b.id) }}">
+                          <button class="btn btn--bad" type="submit">Отклонить</button>
+                        </form>
+                      {% endif %}
+                      <a class="btn btn--link" href="{{ url_for('booking_by_code', code=b.public_code) }}">Открыть</a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+              {% if not bookings %}
+                <tr>
+                  <td colspan="7" class="muted">Пока нет заявок.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <h2 class="card__title" style="margin-bottom:6px;">Номера</h2>
+          <div class="muted">Можно добавить новый номер и включать/выключать показ на сайте.</div>
+
+          <div class="grid" style="margin-top:14px;">
+            <div class="col-6">
+              <form class="form" method="post" action="{{ url_for('admin_room_add') }}">
+                <div class="row">
+                  <div class="field">
+                    <label for="number">Номер</label>
+                    <input id="number" name="number" placeholder="301" required />
+                  </div>
+                  <div class="field">
+                    <label for="room_type">Тип</label>
+                    <input id="room_type" name="room_type" placeholder="Стандарт" required />
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label for="capacity">Вместимость</label>
+                    <input id="capacity" name="capacity" type="number" min="1" value="2" required />
+                  </div>
+                  <div class="field">
+                    <label for="price_per_night">Цена за ночь (₽)</label>
+                    <input id="price_per_night" name="price_per_night" type="number" min="0" value="3500" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="description">Описание</label>
+                  <textarea id="description" name="description" placeholder="Короткое описание (необязательно)"></textarea>
+                </div>
+                <button class="btn btn--primary" type="submit">Добавить номер</button>
+              </form>
+            </div>
+            <div class="col-6">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Номер</th>
+                    <th>Тип</th>
+                    <th>Мест</th>
+                    <th>Цена</th>
+                    <th>Активен</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in rooms %}
+                    <tr>
+                      <td><strong>{{ r.number }}</strong></td>
+                      <td>{{ r.room_type }}</td>
+                      <td>{{ r.capacity }}</td>
+                      <td>{{ r.price_per_night }} ₽</td>
+                      <td>
+                        {% if r.is_active %}
+                          <span class="pill pill--ok">Да</span>
+                        {% else %}
+                          <span class="pill pill--bad">Нет</span>
+                        {% endif %}
+                      </td>
+                      <td style="white-space:nowrap;">
+                        <form method="post" action="{{ url_for('admin_room_toggle', room_id=r.id) }}">
+                          <button class="btn" type="submit">
+                            {% if r.is_active %}Выключить{% else %}Включить{% endif %}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

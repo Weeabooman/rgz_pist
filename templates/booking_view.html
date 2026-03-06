@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Бронь {{ booking.public_code }}{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <div class="split">
+            <div>
+              <h1 class="card__title" style="margin-bottom:6px;">Бронь {{ booking.public_code }}</h1>
+              <div class="muted">
+                Номер {{ booking.room.number }} · {{ booking.check_in.strftime("%d.%m.%Y") }} — {{ booking.check_out.strftime("%d.%m.%Y") }}
+              </div>
+            </div>
+            <div>
+              {% if booking.status == "approved" %}
+                <span class="pill pill--ok">Подтверждена</span>
+              {% elif booking.status == "denied" %}
+                <span class="pill pill--bad">Отклонена</span>
+              {% else %}
+                <span class="pill pill--warn">Ожидает подтверждения</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="grid" style="margin-top:14px;">
+            <div class="col-6">
+              <div class="card" style="box-shadow:none;">
+                <div class="card__body">
+                  <h2 class="card__title">Данные клиента</h2>
+                  <div><span class="muted">ФИО:</span> {{ booking.full_name }}</div>
+                  <div><span class="muted">Email:</span> {{ booking.email }}</div>
+                  <div><span class="muted">Телефон:</span> {{ booking.phone or "—" }}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card" style="box-shadow:none;">
+                <div class="card__body">
+                  <h2 class="card__title">Информация</h2>
+                  <div><span class="muted">Создано:</span> {{ booking.created_at.strftime("%d.%m.%Y %H:%M") }}</div>
+                  <div><span class="muted">Обновлено:</span> {{ booking.updated_at.strftime("%d.%m.%Y %H:%M") }}</div>
+                  {% if booking.admin_note %}
+                    <div style="margin-top:10px;">
+                      <div class="muted" style="margin-bottom:6px;">Комментарий администратора</div>
+                      <div class="card" style="box-shadow:none; background: rgba(255,255,255,.04); border-color: rgba(233,238,252,.18);">
+                        <div class="card__body" style="padding:12px;">{{ booking.admin_note }}</div>
+                      </div>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-top:16px;">
+            <a class="btn" href="{{ url_for('rooms') }}">К номерам</a>
+            <a class="btn btn--link" href="{{ url_for('my_bookings_get', email=booking.email) }}">Показать все брони по email</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

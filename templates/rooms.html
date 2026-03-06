@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Доступные номера{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <div class="split">
+            <div>
+              <h1 class="card__title" style="margin-bottom:6px;">Доступные номера</h1>
+              <div class="muted">Выберите даты и забронируйте номер.</div>
+            </div>
+            <div class="kpi">
+              <span class="pill pill--ok">Свободно: {{ rooms|length }}</span>
+              <span class="pill">Заезд: {{ check_in.strftime("%d.%m.%Y") }}</span>
+              <span class="pill">Выезд: {{ check_out.strftime("%d.%m.%Y") }}</span>
+            </div>
+          </div>
+
+          <form class="form" method="get" action="{{ url_for('rooms') }}" style="margin-top:14px;">
+            <div class="row">
+              <div class="field">
+                <label for="check_in">Дата заезда</label>
+                <input id="check_in" name="check_in" type="date" value="{{ check_in.isoformat() }}" required />
+              </div>
+              <div class="field">
+                <label for="check_out">Дата выезда</label>
+                <input id="check_out" name="check_out" type="date" value="{{ check_out.isoformat() }}" required />
+              </div>
+              <div class="field" style="align-self:end;">
+                <button class="btn btn--primary" type="submit">Показать свободные</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if rooms %}
+      {% for room in rooms %}
+        <div class="col-4">
+          <div class="card">
+            <div class="card__body">
+              <div class="split">
+                <div>
+                  <h2 class="card__title" style="margin-bottom:4px;">Номер {{ room.number }}</h2>
+                  <div class="muted">{{ room.room_type }} · {{ room.capacity }} мест(а)</div>
+                </div>
+                <div class="pill pill--ok">{{ room.price_per_night }} ₽/ночь</div>
+              </div>
+
+              {% if room.description %}
+                <p class="muted" style="margin:10px 0 0;">{{ room.description }}</p>
+              {% endif %}
+
+              <div class="toolbar" style="margin-top:14px;">
+                <a class="btn btn--primary" href="{{ url_for('book_get', room_id=room.id, check_in=check_in.isoformat(), check_out=check_out.isoformat()) }}">
+                  Забронировать
+                </a>
+                <span class="pill">ID: {{ room.id }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <div class="card">
+          <div class="card__body">
+            <h2 class="card__title">Нет свободных номеров</h2>
+            <div class="muted">Попробуйте другие даты.</div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Бронь создана{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <h1 class="card__title">Заявка на бронь отправлена</h1>
+          <div class="muted" style="margin-bottom:12px;">
+            Номер {{ room.number }} · {{ booking.check_in.strftime("%d.%m.%Y") }} — {{ booking.check_out.strftime("%d.%m.%Y") }}
+          </div>
+
+          <div class="kpi" style="margin-bottom:14px;">
+            <span class="pill pill--warn">Статус: {{ booking.status }}</span>
+            <span class="pill">Код брони: <strong style="color:var(--text); letter-spacing:.6px;">{{ booking.public_code }}</strong></span>
+          </div>
+
+          <div class="toolbar">
+            <a class="btn btn--primary" href="{{ url_for('booking_by_code', code=booking.public_code) }}">Открыть бронь</a>
+            <a class="btn" href="{{ url_for('rooms') }}">К списку номеров</a>
+          </div>
+
+          <div class="muted" style="margin-top:12px; font-size:13px;">
+            Сохраните код — по нему можно посмотреть статус бронирования.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

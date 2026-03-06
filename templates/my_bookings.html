@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Мои брони{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <h1 class="card__title" style="margin-bottom:6px;">Мои брони</h1>
+          <div class="muted">Введите email, который указывали при бронировании.</div>
+
+          <form class="form" method="get" style="margin-top:14px;">
+            <div class="row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="{{ email }}" placeholder="name@example.com" required />
+              </div>
+              <div class="field" style="align-self:end;">
+                <button class="btn btn--primary" type="submit">Показать</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if email and bookings %}
+      <div class="col-12">
+        <div class="card">
+          <div class="card__body">
+            <h2 class="card__title">Найдено: {{ bookings|length }}</h2>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Код</th>
+                  <th>Номер</th>
+                  <th>Даты</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in bookings %}
+                  <tr>
+                    <td style="white-space:nowrap;"><strong>{{ b.public_code }}</strong></td>
+                    <td>{{ b.room.number }} ({{ b.room.room_type }})</td>
+                    <td>{{ b.check_in.strftime("%d.%m.%Y") }} — {{ b.check_out.strftime("%d.%m.%Y") }}</td>
+                    <td>
+                      {% if b.status == "approved" %}
+                        <span class="pill pill--ok">Подтверждена</span>
+                      {% elif b.status == "denied" %}
+                        <span class="pill pill--bad">Отклонена</span>
+                      {% else %}
+                        <span class="pill pill--warn">Ожидает</span>
+                      {% endif %}
+                    </td>
+                    <td style="white-space:nowrap;">
+                      <a class="btn btn--link" href="{{ url_for('booking_by_code', code=b.public_code) }}">Открыть</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    {% elif email %}
+      <div class="col-12">
+        <div class="card">
+          <div class="card__body">
+            <h2 class="card__title">Ничего не найдено</h2>
+            <div class="muted">Проверьте email или создайте новую бронь.</div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

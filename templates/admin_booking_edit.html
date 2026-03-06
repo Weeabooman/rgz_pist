@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Редактирование брони{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="col-12">
+      <div class="card">
+        <div class="card__body">
+          <div class="split">
+            <div>
+              <h1 class="card__title" style="margin-bottom:6px;">Редактирование брони</h1>
+              <div class="muted">Код: <strong>{{ booking.public_code }}</strong></div>
+            </div>
+            <div class="row" style="flex:0 0 auto; gap:10px;">
+              <a class="btn" href="{{ url_for('admin_dashboard') }}">Назад</a>
+              <a class="btn btn--link" href="{{ url_for('booking_by_code', code=booking.public_code) }}">Открыть как клиент</a>
+            </div>
+          </div>
+
+          <form class="form" method="post" style="margin-top:16px;">
+            <div class="row">
+              <div class="field">
+                <label for="room_id">Номер</label>
+                <select id="room_id" name="room_id" required>
+                  {% for r in rooms %}
+                    <option value="{{ r.id }}" {% if r.id == booking.room_id %}selected{% endif %}>
+                      {{ r.number }} — {{ r.room_type }} ({{ r.capacity }} мест) {% if not r.is_active %}[выключен]{% endif %}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label for="status">Статус</label>
+                <select id="status" name="status" required>
+                  <option value="pending" {% if booking.status == "pending" %}selected{% endif %}>Ожидает</option>
+                  <option value="approved" {% if booking.status == "approved" %}selected{% endif %}>Подтверждена</option>
+                  <option value="denied" {% if booking.status == "denied" %}selected{% endif %}>Отклонена</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="check_in">Заезд</label>
+                <input id="check_in" name="check_in" type="date" value="{{ booking.check_in.isoformat() }}" required />
+              </div>
+              <div class="field">
+                <label for="check_out">Выезд</label>
+                <input id="check_out" name="check_out" type="date" value="{{ booking.check_out.isoformat() }}" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="full_name">ФИО</label>
+                <input id="full_name" name="full_name" value="{{ booking.full_name }}" required />
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="{{ booking.email }}" required />
+              </div>
+              <div class="field">
+                <label for="phone">Телефон</label>
+                <input id="phone" name="phone" value="{{ booking.phone or '' }}" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="admin_note">Комментарий администратора (виден клиенту)</label>
+              <textarea id="admin_note" name="admin_note">{{ booking.admin_note or '' }}</textarea>
+            </div>
+
+            <div class="row">
+              <button class="btn btn--primary" type="submit">Сохранить</button>
+              <a class="btn" href="{{ url_for('admin_dashboard') }}">Отмена</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Гостиница — бронирование{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <a class="brand" href="{{ url_for('rooms') }}">Hotel Booking</a>
+        <nav class="nav">
+          <a class="nav__link" href="{{ url_for('rooms') }}">Номера</a>
+          <a class="nav__link" href="{{ url_for('my_bookings_get') }}">Мои брони</a>
+          <a class="nav__link" href="{{ url_for('admin_dashboard') }}">Админ</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash--{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="muted">Демо‑приложение ИС бронирования номеров.</div>
+      </div>
+    </footer>
+  </body>
+</html>
